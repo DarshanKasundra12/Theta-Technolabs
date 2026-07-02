@@ -11,6 +11,7 @@ function TicketList() {
 
   const [statusFilter, setStatusFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [priorityFilter, setPriorityFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   const fetchTickets = useCallback(async () => {
@@ -22,6 +23,9 @@ function TicketList() {
       }
       if (categoryFilter !== 'all') {
         url.searchParams.append('category', categoryFilter);
+      }
+      if (priorityFilter !== 'all') {
+        url.searchParams.append('priority', priorityFilter);
       }
       if (searchQuery.trim() !== '') {
         url.searchParams.append('search', searchQuery);
@@ -40,7 +44,7 @@ function TicketList() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, categoryFilter, searchQuery]);
+  }, [statusFilter, categoryFilter, priorityFilter, searchQuery]);
 
   const handleStatusChange = async (id, newStatus) => {
     try {
@@ -87,6 +91,8 @@ function TicketList() {
         setStatusFilter={setStatusFilter}
         categoryFilter={categoryFilter}
         setCategoryFilter={setCategoryFilter}
+        priorityFilter={priorityFilter}
+        setPriorityFilter={setPriorityFilter}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
       />
