@@ -161,11 +161,32 @@ export const getTickets = async (req, res, next) => {
       ];
     }
 
-    const tickets = await Ticket.find(filterQuery).sort({ updatedAt: -1 });
+    // 5. Pagination parameters (defaults: page 1, limit 10)
+    const pageNum = parseInt(req.query.page, 10);
+    const limitNum = parseInt(req.query.limit, 10);
+
+    const page = !isNaN(pageNum) && pageNum > 0 ? pageNum : 1;
+    const limit = !isNaN(limitNum) && limitNum > 0 ? Math.min(100, limitNum) : 10;
+    const skip = (page - 1) * limit;
+
+    // 6. Query execution with parallel count
+    const [total, tickets] = await Promise.all([
+      Ticket.countDocuments(filterQuery),
+      Ticket.find(filterQuery)
+        .sort({ updatedAt: -1 })
+        .skip(skip)
+        .limit(limit),
+    ]);
+
+    const totalPages = Math.ceil(total / limit) || 1;
 
     return res.json({
       success: true,
       count: tickets.length,
+      total,
+      page,
+      totalPages,
+      limit,
       data: tickets,
     });
   } catch (error) {
