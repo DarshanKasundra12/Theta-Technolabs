@@ -1,0 +1,169 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Ticket Management API",
+		"description": "Postman Collection for Support Ticket Management System REST API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Get Summary Stats",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/tickets/summary/stats",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"tickets",
+						"summary",
+						"stats"
+					]
+				},
+				"description": "Fetch aggregated counts for total, open, in-progress, and resolved tickets."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Get Paginated Tickets (Filtered & Searched)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/tickets?page=1&limit=10&status=open&category=technical",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"tickets"
+					],
+					"query": [
+						{
+							"key": "page",
+							"value": "1"
+						},
+						{
+							"key": "limit",
+							"value": "10"
+						},
+						{
+							"key": "status",
+							"value": "open"
+						},
+						{
+							"key": "category",
+							"value": "technical"
+						}
+					]
+				},
+				"description": "Retrieve paginated tickets list with optional query filters."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Get Ticket By ID",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/tickets/:id",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"tickets",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "669b7a421e428c0012345678",
+							"description": "MongoDB ObjectId"
+						}
+					]
+				},
+				"description": "Fetch details of a single support ticket by its ObjectId."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Create Support Ticket",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"Login Error on Mobile Safari\",\n  \"description\": \"Users reporting 401 Unauthorized error when logging in via iOS Safari browser.\",\n  \"category\": \"technical\",\n  \"priority\": \"urgent\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/tickets",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"tickets"
+					]
+				},
+				"description": "Create a new support ticket record."
+			},
+			"response": []
+		},
+		{
+			"name": "5. Update Ticket Status",
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"status\": \"resolved\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/tickets/:id/status",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"tickets",
+						":id",
+						"status"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "669b7a421e428c0012345678"
+						}
+					]
+				},
+				"description": "Update status of an existing ticket."
+			},
+			"response": []
+		}
+	]
+}

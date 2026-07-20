@@ -1,218 +1,284 @@
 # Support Ticket Management Application
 
-A complete, responsive MERN-stack (MongoDB, Express, React, Node.js) Support Ticket Management Application. This application allows support agents to log client requests, view metrics in a real-time summary dashboard, filter tickets, search queries, and transition ticket statuses.
+A complete, responsive MERN-stack (MongoDB, Express, React, Node.js) Support Ticket Management Application. This application enables support agents to create client tickets, monitor metrics via a real-time summary dashboard, search & filter by status, category, or priority, view single ticket details in an interactive modal, navigate paginated tickets, and receive dynamic toast notifications.
 
 ---
 
-## Tech Stack
+## 🌟 Key Features
 
-- **Frontend**: React (Vite), JavaScript, Vanilla CSS (Custom HSL properties, Glassmorphic styling, and Keyframe animations).
-- **Backend**: Node.js, Express.js (ES Modules syntax, `node --watch` live watch dev execution).
-- **Database**: MongoDB (Mongoose Object Document Mapper).
+- **Dashboard Metrics**: Summary cards displaying total, open, in-progress, and resolved ticket counts.
+- **Support Ticket Creation**: Input validation (title ≤ 50 chars, description ≤ 500 chars, category, priority).
+- **Advanced Filtering & Search**: Filter tickets simultaneously by status, category, priority, and free-text search across titles and descriptions.
+- **Backend & Frontend Pagination**: Configurable pagination (`page`, `limit`, `total`, `totalPages`) with page selector controls (`5`, `10`, `20`, `50` per page).
+- **Single Ticket Detail Modal**: View complete ticket details using the single ticket API (`GET /api/tickets/:id`), copy ticket ID with 1-click, and transition status directly within the modal.
+- **Toast Notifications**: Floating notifications for success, validation errors, and network issues.
+- **UI Loading & Error States**: Shimmering skeleton loaders (`Skeleton.jsx`), connection retry card (`ErrorDisplay.jsx`), and interactive empty state (`EmptyState.jsx`).
 
 ---
 
-## Directory Structure
+## 🛠️ Tech Stack
+
+- **Frontend**: React (Vite), JavaScript (ES6+), Vanilla CSS (Custom HSL color tokens, Glassmorphic styling, and keyframe animations).
+- **Backend**: Node.js, Express.js (ES Modules syntax, `node --watch` execution).
+- **Database**: MongoDB (Mongoose ODM).
+
+---
+
+## 📂 Project Directory Structure
+
 ```
-Theta Technolabs/
-├── client/                      # React Frontend application
+Theta-Technolabs/
+├── client/                      # React Frontend (Vite)
 │   ├── src/
 │   │   ├── components/          # Reusable React components
-│   │   │   ├── DashboardHeader.jsx
-│   │   │   ├── SummaryDashboard.jsx # Self-fetching summary metrics
-│   │   │   ├── TicketForm.jsx       # Self-submitting creation form
-│   │   │   ├── FilterBar.jsx        # Status, category, and text query inputs
-│   │   │   ├── TicketCard.jsx       # Single ticket view and status editor
-│   │   │   └── TicketList.jsx       # Self-fetching list manager
-│   │   ├── App.jsx              # Main stateless container
-│   │   ├── index.css            # Dark mode, glassmorphic Vanilla CSS
+│   │   │   ├── DashboardHeader.jsx   # Main App Header
+│   │   │   ├── SummaryDashboard.jsx  # Metrics summary cards with skeleton state
+│   │   │   ├── TicketForm.jsx        # Ticket creation form with toast feedback
+│   │   │   ├── FilterBar.jsx         # Status tabs, category/priority selects & search
+│   │   │   ├── TicketCard.jsx        # Individual ticket card item
+│   │   │   ├── TicketList.jsx        # Ticket list manager with paginated fetch
+│   │   │   ├── TicketDetailModal.jsx # Single ticket detail modal (GET /api/tickets/:id)
+│   │   │   ├── Pagination.jsx        # Page navigation & per-page limit controls
+│   │   │   ├── ToastContext.jsx      # Global Toast notification provider & hook
+│   │   │   ├── Skeleton.jsx          # Shimmer skeleton loader placeholders
+│   │   │   ├── EmptyState.jsx        # Empty state card with reset filters button
+│   │   │   └── ErrorDisplay.jsx      # Connection error card with retry button
+│   │   ├── App.jsx                   # Main container wrapped in ToastProvider
+│   │   ├── index.css                 # Dark mode, glassmorphism, animations
 │   │   └── main.jsx
+│   ├── .env                     # Frontend environment configuration
 │   ├── index.html
 │   └── package.json
 │
 ├── server/                      # Express Backend REST API
 │   ├── src/
 │   │   ├── controllers/
-│   │   │   └── tickets.controller.js # Logic handlers and strict validations
+│   │   │   └── ticketsController.js # Route logic handlers & validations
 │   │   ├── models/
-│   │   │   └── Ticket.js        # Mongoose Schema
+│   │   │   └── ticketSchema.js      # Mongoose Schema definition
 │   │   ├── routes/
-│   │   │   └── tickets.routes.js # Endpoint routing mappings
-│   │   └── index.js             # API Express setup and DB connection
-│   ├── .env.example             # Configuration settings template
+│   │   │   └── ticketsRoutes.js     # Endpoint routes mapping
+│   │   └── index.js                 # API Express setup and DB connection
+│   ├── .env                     # Server environment settings
 │   └── package.json
 │
-├── .gitignore                   # Global file ignores
+├── .gitignore                   # Workspace git ignores
 └── README.md                    # Project documentation
 ```
 
 ---
 
-## Setup & Running Guide
+## 🚀 Setup & Execution Guide
 
 ### Prerequisites
-- **Node.js** (v18+ recommended)
-- **MongoDB** (running locally on port 27017, or a MongoDB Atlas cloud URI)
+- **Node.js**: v18+ recommended
+- **MongoDB**: Local MongoDB instance running on port 27017, or a MongoDB Atlas cloud URI.
 
-### 1. Backend Server Setup
-1. Open a terminal and navigate to `/server`:
+---
+
+### 1. Backend Setup
+
+1. Open a terminal and navigate to the `/server` directory:
    ```bash
    cd server
    ```
-2. Install npm packages:
+
+2. Install dependencies:
    ```bash
    npm install
    ```
-3. Set up configurations:
-   ```bash
-   cp .env.example .env
+
+3. Configure environment variables in `server/.env`:
+   ```env
+   PORT=5000
+   MONGO_URI=mongodb://localhost:27017/ticket-db
    ```
-4. Start the backend developer API server (watches code for automatic restarts):
+
+4. Start the backend API dev server:
    ```bash
    npm run dev
    ```
-   The backend API will run on **http://localhost:5000**.
+   The backend API will run on **`http://localhost:5000`**.
 
-### 2. Frontend React Setup
-1. Open a new terminal and navigate to `/client`:
+---
+
+### 2. Frontend Setup
+
+1. Open a new terminal and navigate to the `/client` directory:
    ```bash
    cd client
    ```
-2. Install packages:
+
+2. Install dependencies:
    ```bash
    npm install
    ```
-3. Boot up the Vite developer client:
+
+3. Configure environment variables in `client/.env`:
+   ```env
+   VITE_API_URL=http://localhost:5000/api/tickets
+   ```
+
+4. Start the Vite React development server:
    ```bash
    npm run dev
    ```
-   Open the browser to **http://localhost:5173** (or the alternative fallback port printed in the terminal).
+   Open your browser to **`http://localhost:5173`**.
 
 ---
 
-## Environment Variables (Server)
-Located in `server/.env`:
-- `PORT` (Default: `5000`): Port Express runs on.
-- `MONGO_URI` (Default: `mongodb://localhost:27017/ticket-db`): MongoDB database connection connection string.
+## 🔑 Environment Variables Details
+
+### Backend (`server/.env`)
+| Variable | Default Value | Description |
+| :--- | :--- | :--- |
+| `PORT` | `5000` | Port for Express server |
+| `MONGO_URI` | `mongodb://localhost:27017/ticket-db` | Database connection URI |
+
+### Frontend (`client/.env`)
+| Variable | Default Value | Description |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | `http://localhost:5000/api/tickets` | Base URL for ticket REST API endpoints |
 
 ---
 
-## API Specifications
+## 📡 API Specification & Endpoints List
 
-Base URL: `http://localhost:5000/api/tickets`
+Base Endpoint URL: `http://localhost:5000/api/tickets`
 
 ### 1. Get Summary Stats
 - **URL**: `/summary/stats`
 - **Method**: `GET`
-- **Description**: Returns count statistics of all tickets grouped by status.
-- **Success Response (200 OK)**:
+- **Description**: Returns statistics count of tickets grouped by status.
+- **Response (200 OK)**:
   ```json
   {
     "success": true,
     "data": {
-      "total": 3,
-      "open": 1,
-      "in_progress": 1,
-      "resolved": 1
+      "total": 33,
+      "open": 12,
+      "in_progress": 15,
+      "resolved": 6
     }
   }
   ```
 
-### 2. Create Support Ticket
-- **URL**: `/`
-- **Method**: `POST`
-- **Payload Headers**: `Content-Type: application/json`
-- **Payload Body**:
-  ```json
-  {
-    "title": "Printer Offline",
-    "description": "The main office printer has lost its connection.",
-    "category": "technical",
-    "priority": "medium"
-  }
-  ```
-- **Success Response (210 Created)**:
-  ```json
-  {
-    "success": true,
-    "message": "Ticket created successfully.",
-    "data": {
-      "_id": "6a4644016dcd9e36d1ef9194",
-      "title": "Printer Offline",
-      "description": "The main office printer has lost its connection.",
-      "status": "open",
-      "priority": "medium",
-      "category": "technical",
-      "createdAt": "2026-07-02T16:57:05.897Z",
-      "updatedAt": "2026-07-02T16:57:05.897Z"
-    }
-  }
-  ```
+---
 
-### 3. Fetch Tickets (Filtered & Searched)
+### 2. Fetch Paginated Tickets (With Filtering & Search)
 - **URL**: `/`
 - **Method**: `GET`
-- **Query Parameters (Optional)**:
-  - `status` (Enum: `open`, `in_progress`, `resolved`)
-  - `category` (Enum: `technical`, `payment`, `account`, `general`)
-  - `priority` (Enum: `low`, `medium`, `high`, `urgent`)
-  - `search` (Text string: matches fields in title or description)
-- **Success Response (200 OK)**:
+- **Query Parameters**:
+  - `status` (*Optional*, Enum: `open`, `in_progress`, `resolved`)
+  - `category` (*Optional*, Enum: `technical`, `payment`, `account`, `general`)
+  - `priority` (*Optional*, Enum: `low`, `medium`, `high`, `urgent`)
+  - `search` (*Optional*, String: matches title or description)
+  - `page` (*Optional*, Integer, Default: `1`)
+  - `limit` (*Optional*, Integer, Default: `10`, Max: `100`)
+- **Response (200 OK)**:
   ```json
   {
     "success": true,
-    "count": 1,
+    "count": 10,
+    "total": 33,
+    "page": 1,
+    "totalPages": 4,
+    "limit": 10,
     "data": [
       {
-        "_id": "6a4644016dcd9e36d1ef9194",
-        "title": "Printer Offline",
-        "description": "The main office printer has lost its connection.",
+        "_id": "669b7a421e428c0012345678",
+        "title": "Database Connection Timeout",
+        "description": "MongoDB server returned connection timeout during peak hours.",
         "status": "open",
-        "priority": "medium",
+        "priority": "high",
         "category": "technical",
-        "createdAt": "2026-07-02T16:57:05.897Z",
-        "updatedAt": "2026-07-02T16:57:05.897Z"
+        "createdAt": "2026-07-20T10:00:00.000Z",
+        "updatedAt": "2026-07-20T10:00:00.000Z"
       }
     ]
   }
   ```
 
-### 4. Fetch Ticket Details
+---
+
+### 3. Fetch Single Ticket Details
 - **URL**: `/:id`
 - **Method**: `GET`
-- **Success Response (200 OK)**:
+- **URL Parameter**: `id` (MongoDB ObjectId string)
+- **Response (200 OK)**:
   ```json
   {
     "success": true,
     "data": {
-      "_id": "6a4644016dcd9e36d1ef9194",
-      "title": "Printer Offline",
-      "description": "The main office printer has lost its connection.",
+      "_id": "669b7a421e428c0012345678",
+      "title": "Database Connection Timeout",
+      "description": "MongoDB server returned connection timeout during peak hours.",
       "status": "open",
-      "priority": "medium",
-      "category": "technical"
+      "priority": "high",
+      "category": "technical",
+      "createdAt": "2026-07-20T10:00:00.000Z",
+      "updatedAt": "2026-07-20T10:00:00.000Z"
+    }
+  }
+  ```
+- **Error Response (404 Not Found)**:
+  ```json
+  {
+    "error": "Not Found: Ticket with ID \"669b7a421e428c0012345678\" was not found."
+  }
+  ```
+
+---
+
+### 4. Create Support Ticket
+- **URL**: `/`
+- **Method**: `POST`
+- **Headers**: `Content-Type: application/json`
+- **Body**:
+  ```json
+  {
+    "title": "Login Error on Mobile Safari",
+    "description": "Users reporting 401 Unauthorized when trying to log in on iOS Safari.",
+    "category": "technical",
+    "priority": "urgent"
+  }
+  ```
+- **Response (201 Created)**:
+  ```json
+  {
+    "success": true,
+    "message": "Ticket created successfully.",
+    "data": {
+      "_id": "669b82141e428c0087654321",
+      "title": "Login Error on Mobile Safari",
+      "description": "Users reporting 401 Unauthorized when trying to log in on iOS Safari.",
+      "status": "open",
+      "priority": "urgent",
+      "category": "technical",
+      "createdAt": "2026-07-20T11:15:00.000Z",
+      "updatedAt": "2026-07-20T11:15:00.000Z"
     }
   }
   ```
 
+---
+
 ### 5. Update Ticket Status
 - **URL**: `/:id/status`
 - **Method**: `PATCH`
-- **Payload Body**:
+- **Body**:
   ```json
   {
     "status": "in_progress"
   }
   ```
-- **Success Response (200 OK)**:
+- **Response (200 OK)**:
   ```json
   {
     "success": true,
     "message": "Ticket status updated successfully.",
     "data": {
-      "_id": "6a4644016dcd9e36d1ef9194",
-      "title": "Printer Offline",
-      "description": "The main office printer has lost its connection.",
+      "_id": "669b7a421e428c0012345678",
       "status": "in_progress"
     }
   }
@@ -220,51 +286,26 @@ Base URL: `http://localhost:5000/api/tickets`
 
 ---
 
-## Architectural Decisions & Development Assumptions
+## 🖼️ UI Screenshots & Previews
 
-### 1. Separate State Management
+### 1. Main Dashboard & Ticket List Interface
+The main interface includes real-time dashboard summary metrics, new ticket submission form, multi-criteria filter bar, ticket list cards, and pagination controls:
 
-Instead of keeping all API calls, form data, and functions inside `App.jsx`, each component manages its own data and logic.
+Screenshot :- 
+![alt text](image.png)
 
-**Benefits:**
 
-* Components are easier to reuse.
-* Only the required component updates instead of the whole page.
-* The code is cleaner and easier to understand.
+### 2. Single Ticket Detail Modal View (`GET /api/tickets/:id`)
+Clicking any ticket card or its `👁️ Details` button fetches details using the single ticket API and presents an interactive detail view modal:
 
-**How components stay updated:**
-When a ticket is created or updated, the application sends a custom event called `'tickets-changed'`. Other components, such as the ticket list and dashboard cards, listen for this event and automatically fetch the latest data.
+Screenshot :- 
+![alt text](image-1.png)
 
----
+### 3. Postman API Collection Screenshots
+Postman Collection testing all REST endpoints (`GET /summary/stats`, `GET /tickets`, `GET /:id`, `POST /tickets`, `PATCH /:id/status`):
 
-### 2. Input Validation Before Database
+Screenshot :-
+![alt text](image-3.png)
 
-Before saving or updating data, the backend checks if the request is valid.
 
-* If the MongoDB ID format is incorrect, it returns **400 Bad Request**.
-* If the ID is valid but no ticket exists, it returns **404 Not Found**.
-* The backend also checks:
 
-  * Valid categories (`technical`, `payment`, `account`, `general`)
-  * Valid priorities (`low`, `medium`, `high`, `urgent`)
-  * Title length (maximum 50 characters)
-
-If any validation fails, the user receives a clear error message.
-
----
-
-### 3. Simple CSS Design
-
-The project uses plain CSS instead of frameworks like Tailwind CSS.
-
-**Features:**
-
-* Dark mode interface.
-* Responsive layout:
-
-  * 1 column on mobile devices.
-  * 2 columns on larger screens.
-* Priority badges have different colors:
-
-  * **High** → Red
-  * **Urgent** → Magenta
