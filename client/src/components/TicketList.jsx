@@ -4,6 +4,7 @@ import TicketCard from './TicketCard';
 import Pagination from './Pagination';
 import EmptyState from './EmptyState';
 import ErrorDisplay from './ErrorDisplay';
+import TicketDetailModal from './TicketDetailModal';
 import { TicketSkeleton } from './Skeleton';
 import { useToast } from './ToastContext';
 
@@ -14,6 +15,7 @@ function TicketList() {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedTicketId, setSelectedTicketId] = useState(null);
 
   // Filter states
   const [statusFilter, setStatusFilter] = useState('all');
@@ -195,6 +197,7 @@ function TicketList() {
                     key={ticket._id}
                     ticket={ticket}
                     onStatusChange={handleStatusChange}
+                    onSelectTicket={(id) => setSelectedTicketId(id)}
                   />
                 ))
               )}
@@ -212,6 +215,14 @@ function TicketList() {
             )}
           </>
         )
+      )}
+
+      {selectedTicketId && (
+        <TicketDetailModal
+          ticketId={selectedTicketId}
+          onClose={() => setSelectedTicketId(null)}
+          onStatusUpdated={fetchTickets}
+        />
       )}
     </section>
   );

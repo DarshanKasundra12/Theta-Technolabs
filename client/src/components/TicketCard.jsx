@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-function TicketCard({ ticket, onStatusChange }) {
+function TicketCard({ ticket, onStatusChange, onSelectTicket }) {
   const [updating, setUpdating] = useState(false);
 
   const formatDate = (dateString) => {
@@ -28,6 +28,7 @@ function TicketCard({ ticket, onStatusChange }) {
   };
 
   const handleSelectChange = async (e) => {
+    e.stopPropagation();
     const newStatus = e.target.value;
     try {
       setUpdating(true);
@@ -37,11 +38,20 @@ function TicketCard({ ticket, onStatusChange }) {
     }
   };
 
+  const handleCardClick = () => {
+    if (onSelectTicket) {
+      onSelectTicket(ticket._id);
+    }
+  };
+
   return (
-    <article className={`ticket-card status-${ticket.status}`}>
+    <article className={`ticket-card status-${ticket.status}`} onClick={handleCardClick} style={{ cursor: 'pointer' }}>
       <div className="ticket-header">
         <div>
-          <h3 className="ticket-title">{ticket.title}</h3>
+          <h3 className="ticket-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <span>{ticket.title}</span>
+            <span style={{ fontSize: '0.8rem', opacity: 0.6 }} title="View details">🔍</span>
+          </h3>
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.35rem' }}>
             <span style={{ 
               fontSize: '0.7rem', 
@@ -72,25 +82,34 @@ function TicketCard({ ticket, onStatusChange }) {
 
       <p className="ticket-desc">{ticket.description}</p>
 
-      <div className="ticket-footer">
+      <div className="ticket-footer" onClick={(e) => e.stopPropagation()}>
         <span className="ticket-meta">
           Updated {formatDate(ticket.updatedAt)}
         </span>
-        <div className="status-select-wrapper">
-          <label className="status-select-label" htmlFor={`status-select-${ticket._id}`}>
-            Status:
-          </label>
-          <select
-            id={`status-select-${ticket._id}`}
-            className="status-select"
-            value={ticket.status}
-            onChange={handleSelectChange}
-            disabled={updating}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <button 
+            className="btn-copy" 
+            onClick={() => onSelectTicket && onSelectTicket(ticket._id)}
+            style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem' }}
           >
-            <option value="open" style={{ background: '#1b263b', color: 'var(--text-main)' }}>Open</option>
-            <option value="in_progress" style={{ background: '#1b263b', color: 'var(--text-main)' }}>In Progress</option>
-            <option value="resolved" style={{ background: '#1b263b', color: 'var(--text-main)' }}>Resolved</option>
-          </select>
+            👁️ Details
+          </button>
+          <div className="status-select-wrapper">
+            <label className="status-select-label" htmlFor={`status-select-${ticket._id}`}>
+              Status:
+            </label>
+            <select
+              id={`status-select-${ticket._id}`}
+              className="status-select"
+              value={ticket.status}
+              onChange={handleSelectChange}
+              disabled={updating}
+            >
+              <option value="open" style={{ background: '#1b263b', color: 'var(--text-main)' }}>Open</option>
+              <option value="in_progress" style={{ background: '#1b263b', color: 'var(--text-main)' }}>In Progress</option>
+              <option value="resolved" style={{ background: '#1b263b', color: 'var(--text-main)' }}>Resolved</option>
+            </select>
+          </div>
         </div>
       </div>
     </article>
