@@ -120,20 +120,40 @@ export const getTickets = async (req, res, next) => {
     const { status, category, priority, search } = req.query;
     const filterQuery = {};
 
-    // Apply filters if valid options provided
-    if (status && ALLOWED_STATUSES.includes(status)) {
-      filterQuery.status = status;
-    }
-    // Category validation
-    if (category && ALLOWED_CATEGORIES.includes(category)) {
-      filterQuery.category = category;
-    }
-    // Priority validation
-    if (priority && ALLOWED_PRIORITIES.includes(priority)) {
-      filterQuery.priority = priority;
+    // 1. Status Filter with validation & 'all' handling
+    if (status && typeof status === "string" && status.trim() !== "" && status.trim() !== "all") {
+      const normalizedStatus = status.trim().toLowerCase();
+      if (!ALLOWED_STATUSES.includes(normalizedStatus)) {
+        return res.status(400).json({
+          error: `Validation Error: Invalid status filter "${status}". Must be one of: ${ALLOWED_STATUSES.join(", ")}`,
+        });
+      }
+      filterQuery.status = normalizedStatus;
     }
 
-    // Keyword search across title and description fields
+    // 2. Category Filter with validation & 'all' handling
+    if (category && typeof category === "string" && category.trim() !== "" && category.trim() !== "all") {
+      const normalizedCategory = category.trim().toLowerCase();
+      if (!ALLOWED_CATEGORIES.includes(normalizedCategory)) {
+        return res.status(400).json({
+          error: `Validation Error: Invalid category filter "${category}". Must be one of: ${ALLOWED_CATEGORIES.join(", ")}`,
+        });
+      }
+      filterQuery.category = normalizedCategory;
+    }
+
+    // 3. Priority Filter with validation & 'all' handling
+    if (priority && typeof priority === "string" && priority.trim() !== "" && priority.trim() !== "all") {
+      const normalizedPriority = priority.trim().toLowerCase();
+      if (!ALLOWED_PRIORITIES.includes(normalizedPriority)) {
+        return res.status(400).json({
+          error: `Validation Error: Invalid priority filter "${priority}". Must be one of: ${ALLOWED_PRIORITIES.join(", ")}`,
+        });
+      }
+      filterQuery.priority = normalizedPriority;
+    }
+
+    // 4. Keyword search across title and description fields
     if (search && typeof search === "string" && search.trim() !== "") {
       filterQuery.$or = [
         { title: { $regex: search.trim(), $options: "i" } },
