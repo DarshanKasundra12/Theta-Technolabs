@@ -2,8 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import FilterBar from './FilterBar';
 import TicketCard from './TicketCard';
 
-const API_BASE_URL = 'http://localhost:5000/api/tickets';
-
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 function TicketList() {
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);

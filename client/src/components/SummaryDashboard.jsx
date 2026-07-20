@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-const API_BASE_URL = 'http://localhost:5000/api/tickets';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function SummaryDashboard() {
   const [summary, setSummary] = useState({ total: 0, open: 0, in_progress: 0, resolved: 0 });
