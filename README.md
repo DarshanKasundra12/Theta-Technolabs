@@ -305,7 +305,7 @@ Screenshot :-
 Postman Collection testing all REST endpoints (`GET /summary/stats`, `GET /tickets`, `GET /:id`, `POST /tickets`, `PATCH /:id/status`):
 
 Screenshot :-
-![alt text](image-3.png)
+![alt text](image-2.png)
 
 
 
