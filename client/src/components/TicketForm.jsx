@@ -1,31 +1,37 @@
 import React, { useState } from 'react';
+import { useToast } from './ToastContext';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/tickets';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function TicketForm() {
+  const { showToast } = useToast();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('general');
   const [priority, setPriority] = useState('medium');
-  const [formSuccess, setFormSuccess] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setFormSuccess('');
     setFormError('');
 
     if (!title.trim()) {
-      setFormError('Ticket title is required.');
+      const errMsg = 'Ticket title is required.';
+      setFormError(errMsg);
+      showToast(errMsg, 'error');
       return;
     }
-    if (title.length > 50) {
-      setFormError('Title must be less than 50 characters.');
+    if (title.trim().length > 50) {
+      const errMsg = 'Title cannot exceed 50 characters.';
+      setFormError(errMsg);
+      showToast(errMsg, 'error');
       return;
     }
     if (!description.trim()) {
-      setFormError('Issue description is required.');
+      const errMsg = 'Issue description is required.';
+      setFormError(errMsg);
+      showToast(errMsg, 'error');
       return;
     }
 
@@ -51,7 +57,7 @@ function TicketForm() {
         throw new Error(resData.error || 'Failed to submit ticket');
       }
 
-      setFormSuccess('Ticket submitted successfully!');
+      showToast('Ticket submitted successfully!', 'success');
       setTitle('');
       setDescription('');
       setCategory('general');
@@ -60,7 +66,9 @@ function TicketForm() {
       window.dispatchEvent(new CustomEvent('tickets-changed'));
 
     } catch (err) {
-      setFormError(err.message || 'Something went wrong. Please try again.');
+      const errMsg = err.message || 'Something went wrong. Please try again.';
+      setFormError(errMsg);
+      showToast(errMsg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -69,17 +77,6 @@ function TicketForm() {
   return (
     <section className="form-card">
       <h2 className="section-title">New Ticket</h2>
-      
-      {formSuccess && (
-        <div className="alert alert-success">
-          <span>✓</span> {formSuccess}
-        </div>
-      )}
-      {formError && (
-        <div className="alert alert-error">
-          <span>✗</span> {formError}
-        </div>
-      )}
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">
@@ -87,10 +84,13 @@ function TicketForm() {
           <input
             id="title"
             type="text"
-            className="form-input"
+            className={`form-input ${formError && !title.trim() ? 'input-error' : ''}`}
             placeholder="e.g. Printer Offline, Login Bug"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (formError) setFormError('');
+            }}
             disabled={submitting}
             maxLength={50}
             required
@@ -136,14 +136,23 @@ function TicketForm() {
             className="form-textarea"
             placeholder="Explain the technical issue or client request in detail..."
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => {
+              setDescription(e.target.value);
+              if (formError) setFormError('');
+            }}
             disabled={submitting}
             required
           />
         </div>
 
         <button type="submit" className="btn" disabled={submitting}>
-          {submitting ? 'Submitting...' : 'Submit Support Ticket'}
+          {submitting ? (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span className="spinner" style={{ width: '14px', height: '14px' }}></span> Submitting...
+            </span>
+          ) : (
+            'Submit Support Ticket'
+          )}
         </button>
       </form>
     </section>

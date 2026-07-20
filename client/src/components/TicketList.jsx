@@ -2,10 +2,15 @@ import React, { useState, useEffect, useCallback } from 'react';
 import FilterBar from './FilterBar';
 import TicketCard from './TicketCard';
 import Pagination from './Pagination';
+import EmptyState from './EmptyState';
+import ErrorDisplay from './ErrorDisplay';
+import { TicketSkeleton } from './Skeleton';
+import { useToast } from './ToastContext';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/tickets';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function TicketList() {
+  const { showToast } = useToast();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -22,7 +27,14 @@ function TicketList() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalTickets, setTotalTickets] = useState(0);
 
-  // Reset to page 1 whenever filters change
+  const resetAllFilters = () => {
+    setStatusFilter('all');
+    setCategoryFilter('all');
+    setPriorityFilter('all');
+    setSearchQuery('');
+    setPage(1);
+  };
+
   const handleStatusFilterChange = (val) => {
     setStatusFilter(val);
     setPage(1);
@@ -51,8 +63,7 @@ function TicketList() {
   const fetchTickets = useCallback(async () => {
     try {
       setLoading(true);
-      const baseUrl = API_BASE_URL;
-      const url = new URL(baseUrl, window.location.origin);
+      const url = new URL(API_BASE_URL, window.location.origin);
 
       if (statusFilter !== 'all') {
         url.searchParams.append('status', statusFilter);
@@ -72,7 +83,7 @@ function TicketList() {
 
       const response = await fetch(url.toString());
       if (!response.ok) {
-        throw new Error('Failed to fetch tickets');
+        throw new Error('Failed to fetch tickets from server');
       }
       const resData = await response.json();
 
@@ -81,17 +92,14 @@ function TicketList() {
       let fetchedTotalPages = 1;
 
       if (Array.isArray(resData)) {
-        // Direct array response fallback
         fetchedTotal = resData.length;
         fetchedTotalPages = Math.ceil(resData.length / limit) || 1;
         const startIndex = (page - 1) * limit;
         fetchedTickets = resData.slice(startIndex, startIndex + limit);
       } else if (resData && Array.isArray(resData.data)) {
-        // Standard object response: { success: true, total: 33, data: [...] }
         fetchedTotal = typeof resData.total === 'number' ? resData.total : resData.data.length;
         fetchedTotalPages = typeof resData.totalPages === 'number' ? resData.totalPages : (Math.ceil(fetchedTotal / limit) || 1);
 
-        // Failsafe: If backend returned more items than limit (unpaginated backend), enforce page slicing on frontend
         if (resData.data.length > limit || typeof resData.total !== 'number') {
           const startIndex = (page - 1) * limit;
           fetchedTickets = resData.data.slice(startIndex, startIndex + limit);
@@ -105,8 +113,9 @@ function TicketList() {
       setTotalPages(fetchedTotalPages);
       setError(null);
     } catch (err) {
-      console.error(err);
-      setError('Could not connect to the server. Please check if the backend is running.');
+      console.error('Fetch tickets error:', err);
+      const errorMsg = 'Could not connect to the backend server. Please verify the backend API is running.';
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -125,13 +134,14 @@ function TicketList() {
       const resData = await response.json();
 
       if (!response.ok) {
-        throw new Error(resData.error || 'Failed to update status');
+        throw new Error(resData.error || 'Failed to update ticket status');
       }
 
+      showToast(`Status updated to "${newStatus.replace('_', ' ')}"`, 'success');
       fetchTickets();
       window.dispatchEvent(new CustomEvent('tickets-changed'));
     } catch (err) {
-      alert(`Error updating status: ${err.message}`);
+      showToast(`Error updating status: ${err.message}`, 'error');
     }
   };
 
@@ -150,6 +160,8 @@ function TicketList() {
     };
   }, [fetchTickets]);
 
+  const hasActiveFilters = statusFilter !== 'all' || categoryFilter !== 'all' || priorityFilter !== 'all' || searchQuery.trim() !== '';
+
   return (
     <section className="ticket-view-section">
       <FilterBar
@@ -163,45 +175,43 @@ function TicketList() {
         setSearchQuery={handleSearchQueryChange}
       />
 
-      {error && (
-        <div className="alert alert-error" style={{ marginBottom: '1.5rem' }}>
-          <span>✗</span> {error}
-        </div>
-      )}
+      {error && <ErrorDisplay message={error} onRetry={fetchTickets} />}
 
-      {loading && !tickets.length ? (
-        <div className="loading-spinner">
-          <div className="spinner"></div>
-          <span>Fetching active tickets...</span>
+      {!error && loading && tickets.length === 0 ? (
+        <div className="ticket-list">
+          <TicketSkeleton />
+          <TicketSkeleton />
+          <TicketSkeleton />
         </div>
       ) : (
-        <>
-          <div className="ticket-list">
-            {tickets.length === 0 ? (
-              <div className="empty-state">
-                <span className="empty-state-icon">🎟️</span>
-                <p className="empty-state-text">No tickets match the active filters or search terms.</p>
-              </div>
-            ) : (
-              tickets.map((ticket) => (
-                <TicketCard
-                  key={ticket._id}
-                  ticket={ticket}
-                  onStatusChange={handleStatusChange}
-                />
-              ))
-            )}
-          </div>
+        !error && (
+          <>
+            <div className="ticket-list">
+              {tickets.length === 0 ? (
+                <EmptyState onResetFilters={resetAllFilters} hasFilters={hasActiveFilters} />
+              ) : (
+                tickets.map((ticket) => (
+                  <TicketCard
+                    key={ticket._id}
+                    ticket={ticket}
+                    onStatusChange={handleStatusChange}
+                  />
+                ))
+              )}
+            </div>
 
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            total={totalTickets}
-            limit={limit}
-            onPageChange={setPage}
-            onLimitChange={handleLimitChange}
-          />
-        </>
+            {tickets.length > 0 && (
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                total={totalTickets}
+                limit={limit}
+                onPageChange={setPage}
+                onLimitChange={handleLimitChange}
+              />
+            )}
+          </>
+        )
       )}
     </section>
   );

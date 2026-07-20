@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 function TicketCard({ ticket, onStatusChange }) {
+  const [updating, setUpdating] = useState(false);
+
   const formatDate = (dateString) => {
     const options = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
     return new Date(dateString).toLocaleDateString('en-US', options);
@@ -23,6 +25,16 @@ function TicketCard({ ticket, onStatusChange }) {
   const formatCategory = (cat) => {
     if (!cat) return 'General';
     return cat.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+
+  const handleSelectChange = async (e) => {
+    const newStatus = e.target.value;
+    try {
+      setUpdating(true);
+      await onStatusChange(ticket._id, newStatus);
+    } finally {
+      setUpdating(false);
+    }
   };
 
   return (
@@ -72,7 +84,8 @@ function TicketCard({ ticket, onStatusChange }) {
             id={`status-select-${ticket._id}`}
             className="status-select"
             value={ticket.status}
-            onChange={(e) => onStatusChange(ticket._id, e.target.value)}
+            onChange={handleSelectChange}
+            disabled={updating}
           >
             <option value="open" style={{ background: '#1b263b', color: 'var(--text-main)' }}>Open</option>
             <option value="in_progress" style={{ background: '#1b263b', color: 'var(--text-main)' }}>In Progress</option>
