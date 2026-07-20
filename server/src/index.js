@@ -2,15 +2,14 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import ticketRoutes from './routes/tickets.routes.js';
+import ticketRoutes from './routes/ticketsRoutes.js';
 
 // Configure environment variables
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/ticket-db';
-
+const PORT = process.env.PORT;
+const MONGO_URI = process.env.MONGO_URI;
 // Middleware
 app.use(cors());
 app.use(express.json());
