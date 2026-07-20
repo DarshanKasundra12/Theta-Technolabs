@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { MetricSkeleton } from './Skeleton';
 
-const API_BASE_URL = 'http://localhost:5000/api/tickets';
+const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 function SummaryDashboard() {
   const [summary, setSummary] = useState({ total: 0, open: 0, in_progress: 0, resolved: 0 });
+  const [loading, setLoading] = useState(true);
 
   const fetchSummary = useCallback(async () => {
     try {
@@ -15,6 +17,8 @@ function SummaryDashboard() {
       setSummary(resData.data || { total: 0, open: 0, in_progress: 0, resolved: 0 });
     } catch (err) {
       console.error('Error fetching summary:', err);
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -30,6 +34,17 @@ function SummaryDashboard() {
       window.removeEventListener('tickets-changed', handleUpdate);
     };
   }, [fetchSummary]);
+
+  if (loading) {
+    return (
+      <section className="metrics-grid">
+        <MetricSkeleton />
+        <MetricSkeleton />
+        <MetricSkeleton />
+        <MetricSkeleton />
+      </section>
+    );
+  }
 
   return (
     <section className="metrics-grid">
